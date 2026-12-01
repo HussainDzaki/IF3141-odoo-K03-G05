@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Akun contoh per peran (FR-01). Kata sandi: xie12345 — hanya untuk demo/UAT. -->
+    <record id="user_director" model="res.users">
+        <field name="name">Lina Hartono</field>
+        <field name="login">director</field>
+        <field name="password">xie12345</field>
+        <field name="email">director@xie-interior.test</field>
+        <field name="notification_type">inbox</field>
+        <field name="groups_id" eval="[(4, ref('xie_project.group_director'))]"/>
+    </record>
+    <record id="user_operational" model="res.users">
+        <field name="name">Rudi Santoso</field>
+        <field name="login">operational</field>
+        <field name="password">xie12345</field>
+        <field name="email">operational@xie-interior.test</field>
+        <field name="notification_type">inbox</field>
+        <field name="groups_id" eval="[(4, ref('base.group_system')),(4, ref('xie_project.group_operational'))]"/>
+    </record>
+    <record id="user_supervisor" model="res.users">
+        <field name="name">Maya Wijaya</field>
+        <field name="login">supervisor</field>
+        <field name="password">xie12345</field>
+        <field name="email">supervisor@xie-interior.test</field>
+        <field name="notification_type">inbox</field>
+        <field name="groups_id" eval="[(4, ref('xie_project.group_designer_supervisor'))]"/>
+    </record>
+    <record id="user_designer_dewi" model="res.users">
+        <field name="name">Dewi Lestari</field>
+        <field name="login">dewi</field>
+        <field name="password">xie12345</field>
+        <field name="email">dewi@xie-interior.test</field>
+        <field name="notification_type">inbox</field>
+        <field name="groups_id" eval="[(4, ref('xie_project.group_design_team'))]"/>
+    </record>
+    <record id="user_designer_bayu" model="res.users">
+        <field name="name">Bayu Pratama</field>
+        <field name="login">bayu</field>
+        <field name="password">xie12345</field>
+        <field name="email">bayu@xie-interior.test</field>
+        <field name="notification_type">inbox</field>
+        <field name="groups_id" eval="[(4, ref('xie_project.group_design_team'))]"/>
+    </record>
+    <record id="user_designer_nadia" model="res.users">
+        <field name="name">Nadia Putri</field>
+        <field name="login">nadia</field>
+        <field name="password">xie12345</field>
+        <field name="email">nadia@xie-interior.test</field>
+        <field name="notification_type">inbox</field>
+        <field name="groups_id" eval="[(4, ref('xie_project.group_design_team'))]"/>
+    </record>
+    <record id="client_hendra" model="res.partner">
+        <field name="name">Bpk. Hendra Gunawan</field>
+        <field name="is_company" eval="False"/>
+    </record>
+    <record id="client_senja" model="res.partner">
+        <field name="name">Kopi Senja (Ibu Rina)</field>
+        <field name="is_company" eval="False"/>
+    </record>
+    <record id="client_sinta" model="res.partner">
+        <field name="name">Ibu Sinta Maharani</field>
+        <field name="is_company" eval="False"/>
+    </record>
+    <record id="client_maju" model="res.partner">
+        <field name="name">PT Maju Jaya</field>
+        <field name="is_company" eval="True"/>
+    </record>
+    <record id="supplier_jati" model="res.partner">
+        <field name="name">UD Jati Makmur</field>
+        <field name="is_company" eval="True"/>
+    </record>
+    <record id="supplier_hpl" model="res.partner">
+        <field name="name">Toko HPL Sentosa</field>
+        <field name="is_company" eval="True"/>
+    </record>
+    <record id="supplier_lampu" model="res.partner">
+        <field name="name">Lumina Lighting</field>
+        <field name="is_company" eval="True"/>
+    </record>
+</odoo>
