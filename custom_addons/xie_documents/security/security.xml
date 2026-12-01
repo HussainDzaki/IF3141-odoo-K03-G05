@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_xie_documents" model="ir.module.category">
+        <field name="name">Documents</field>
+        <field name="sequence">40</field>
+    </record>
+
+    <!-- Pengguna: unggah, beri tag, bagikan, arsipkan. Tidak boleh mengubah folder/tag atau menghapus permanen. -->
+    <record id="group_document_user" model="res.groups">
+        <field name="name">Pengguna</field>
+        <field name="category_id" ref="module_category_xie_documents"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <!-- Pengelola: pemilik struktur workspace (Designer Supervisor, Operational). -->
+    <record id="group_document_manager" model="res.groups">
+        <field name="name">Pengelola</field>
+        <field name="category_id" ref="module_category_xie_documents"/>
+        <field name="implied_ids" eval="[(4, ref('group_document_user'))]"/>
+        <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+
+    <record id="rule_share_user_own" model="ir.rule">
+        <field name="name">Tautan berbagi: pengguna hanya melihat tautan buatannya</field>
+        <field name="model_id" ref="model_xie_document_share"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_document_user'))]"/>
+    </record>
+
+    <record id="rule_share_manager_all" model="ir.rule">
+        <field name="name">Tautan berbagi: pengelola melihat semua</field>
+        <field name="model_id" ref="model_xie_document_share"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_document_manager'))]"/>
+    </record>
+</odoo>

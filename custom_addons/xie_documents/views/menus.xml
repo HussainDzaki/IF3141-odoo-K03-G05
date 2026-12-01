@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_xie_documents_root" name="Documents" groups="group_document_user"
+              web_icon="xie_documents,static/description/icon.png" sequence="40"/>
+    <menuitem id="menu_xie_documents_all" name="Dokumen" parent="menu_xie_documents_root"
+              action="xie_document_action" sequence="10"/>
+    <menuitem id="menu_xie_documents_upload" name="Unggah Massal" parent="menu_xie_documents_root"
+              action="xie_document_upload_wizard_action" sequence="20"/>
+    <menuitem id="menu_xie_documents_share" name="Tautan Berbagi" parent="menu_xie_documents_root"
+              action="xie_document_share_action" sequence="30"/>
+    <menuitem id="menu_xie_documents_config" name="Konfigurasi" parent="menu_xie_documents_root"
+              groups="group_document_manager" sequence="90"/>
+    <menuitem id="menu_xie_documents_folders" name="Folder Workspace" parent="menu_xie_documents_config"
+              action="xie_document_folder_action" sequence="10"/>
+    <menuitem id="menu_xie_documents_tags" name="Kategori &amp; Tag" parent="menu_xie_documents_config"
+              action="xie_document_tag_category_action" sequence="20"/>
+</odoo>

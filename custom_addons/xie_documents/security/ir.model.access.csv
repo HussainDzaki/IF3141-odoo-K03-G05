@@ -1,0 +1,15 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_xie_document_folder_user,xie.document.folder user,model_xie_document_folder,group_document_user,1,0,0,0
+access_xie_document_folder_manager,xie.document.folder manager,model_xie_document_folder,group_document_manager,1,1,1,1
+access_xie_document_tag_category_user,xie.document.tag.category user,model_xie_document_tag_category,group_document_user,1,0,0,0
+access_xie_document_tag_category_manager,xie.document.tag.category manager,model_xie_document_tag_category,group_document_manager,1,1,1,1
+access_xie_document_tag_user,xie.document.tag user,model_xie_document_tag,group_document_user,1,0,0,0
+access_xie_document_tag_manager,xie.document.tag manager,model_xie_document_tag,group_document_manager,1,1,1,1
+access_xie_document_user,xie.document user,model_xie_document,group_document_user,1,1,1,0
+access_xie_document_manager,xie.document manager,model_xie_document,group_document_manager,1,1,1,1
+access_xie_document_version_user,xie.document.version user,model_xie_document_version,group_document_user,1,1,1,0
+access_xie_document_version_manager,xie.document.version manager,model_xie_document_version,group_document_manager,1,1,1,1
+access_xie_document_share_user,xie.document.share user,model_xie_document_share,group_document_user,1,1,1,0
+access_xie_document_share_manager,xie.document.share manager,model_xie_document_share,group_document_manager,1,1,1,1
+access_xie_document_upload_wizard_user,xie.document.upload.wizard user,model_xie_document_upload_wizard,group_document_user,1,1,1,1
+access_xie_document_version_wizard_user,xie.document.version.wizard user,model_xie_document_version_wizard,group_document_user,1,1,1,1

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="xie_document_folder_view_tree" model="ir.ui.view">
+        <field name="name">xie.document.folder.tree</field>
+        <field name="model">xie.document.folder</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="sequence" widget="handle"/>
+                <field name="complete_name"/>
+                <field name="owner_id" widget="many2one_avatar_user"/>
+                <field name="document_count"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="xie_document_folder_view_form" model="ir.ui.view">
+        <field name="name">xie.document.folder.form</field>
+        <field name="model">xie.document.folder</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_share" type="object" string="Bagikan Folder" icon="fa-share-alt" invisible="not id"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_documents" type="object" class="oe_stat_button" icon="fa-file-text-o">
+                            <field name="document_count" widget="statinfo" string="Dokumen"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Diarsipkan" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="mis. Rumah Bpk. Hendra – Pakuwon"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="parent_id"/>
+                            <field name="owner_id" widget="many2one_avatar_user"/>
+                        </group>
+                        <group>
+                            <field name="color" widget="color_picker"/>
+                        </group>
+                    </group>
+                    <field name="description" placeholder="Aturan isi folder ini..."/>
+                    <separator string="Subfolder"/>
+                    <field name="child_ids">
+                        <tree editable="bottom">
+                            <field name="name"/>
+                            <field name="owner_id"/>
+                        </tree>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="xie_document_folder_view_search" model="ir.ui.view">
+        <field name="name">xie.document.folder.search</field>
+        <field name="model">xie.document.folder</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="complete_name"/>
+                <field name="owner_id"/>
+                <filter name="archived" string="Diarsipkan" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="xie_document_folder_action" model="ir.actions.act_window">
+        <field name="name">Folder Workspace</field>
+        <field name="res_model">xie.document.folder</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+</odoo>

@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="xie_document_share_view_tree" model="ir.ui.view">
+        <field name="name">xie.document.share.tree</field>
+        <field name="model">xie.document.share</field>
+        <field name="arch" type="xml">
+            <tree decoration-muted="state != 'active'">
+                <field name="name"/>
+                <field name="recipient"/>
+                <field name="access_mode"/>
+                <field name="date_expire"/>
+                <field name="state" widget="badge" decoration-success="state == 'active'"
+                       decoration-warning="state == 'expired'" decoration-danger="state == 'revoked'"/>
+                <field name="access_count"/>
+                <field name="create_uid" string="Dibagikan oleh" widget="many2one_avatar_user"/>
+                <field name="create_date" string="Waktu Berbagi"/>
+                <button name="action_revoke" type="object" string="Cabut" icon="fa-ban"
+                        invisible="state != 'active'" confirm="Cabut tautan ini? Penerima tidak dapat lagi membukanya."/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="xie_document_share_view_form" model="ir.ui.view">
+        <field name="name">xie.document.share.form</field>
+        <field name="model">xie.document.share</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_revoke" type="object" string="Cabut Tautan" invisible="not id or state != 'active'"
+                            confirm="Cabut tautan ini? Penerima tidak dapat lagi membukanya."/>
+                    <field name="state" widget="statusbar" invisible="not id"/>
+                </header>
+                <sheet>
+                    <div class="o_xie_share_link" invisible="not id">
+                        <label for="url" string="Tautan untuk dikirim ke penerima"/>
+                        <field name="url" widget="CopyClipboardChar"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="recipient" placeholder="mis. Ibu Sinta (klien) / Workshop Produksi"/>
+                            <field name="share_type" widget="radio" readonly="id"/>
+                            <field name="folder_id" invisible="share_type != 'folder'" required="share_type == 'folder'" readonly="id"/>
+                        </group>
+                        <group>
+                            <field name="access_mode" widget="radio"/>
+                            <field name="date_expire"/>
+                        </group>
+                    </group>
+                    <field name="document_ids" invisible="share_type != 'documents'" readonly="id" widget="many2many_tags"/>
+                    <field name="note" placeholder="Catatan internal (opsional)"/>
+                    <group invisible="not id" string="Jejak Audit">
+                        <group>
+                            <field name="create_uid" string="Dibagikan oleh"/>
+                            <field name="create_date" string="Waktu Berbagi"/>
+                            <field name="access_count"/>
+                            <field name="last_access_on"/>
+                        </group>
+                        <group invisible="not revoked">
+                            <field name="revoked"/>
+                            <field name="revoked_by"/>
+                            <field name="revoked_on"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Dialog dari tombol "Bagikan": setelah dibuat, dialog dibuka ulang menampilkan tautan. -->
+    <record id="xie_document_share_view_form_dialog" model="ir.ui.view">
+        <field name="name">xie.document.share.form.dialog</field>
+        <field name="model">xie.document.share</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <form>
+                <div class="o_xie_share_link" invisible="not id">
+                    <p class="text-muted mb-1">Tautan siap dikirim. Penerima tidak memerlukan akun Odoo.</p>
+                    <field name="url" widget="CopyClipboardChar"/>
+                </div>
+                <group invisible="id">
+                    <group>
+                        <field name="recipient" placeholder="mis. Ibu Sinta (klien)"/>
+                        <field name="share_type" invisible="1"/>
+                        <field name="document_ids" widget="many2many_tags" invisible="share_type != 'documents'"/>
+                        <field name="folder_id" invisible="share_type != 'folder'" required="share_type == 'folder'"/>
+                    </group>
+                    <group>
+                        <field name="access_mode" widget="radio"/>
+                        <field name="date_expire"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_create_link" type="object" string="Buat Tautan" class="btn-primary" invisible="id"/>
+                    <button special="cancel" string="Tutup" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="xie_document_share_view_search" model="ir.ui.view">
+        <field name="name">xie.document.share.search</field>
+        <field name="model">xie.document.share</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="recipient"/>
+                <field name="document_ids"/>
+                <filter name="state_active" string="Aktif" domain="[('state', '=', 'active')]"/>
+                <filter name="state_expired" string="Kedaluwarsa" domain="[('state', '=', 'expired')]"/>
+                <filter name="state_revoked" string="Dicabut" domain="[('state', '=', 'revoked')]"/>
+                <separator/>
+                <filter name="mine" string="Buatan Saya" domain="[('create_uid', '=', uid)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="xie_document_share_action" model="ir.actions.act_window">
+        <field name="name">Tautan Berbagi</field>
+        <field name="res_model">xie.document.share</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_state_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Belum ada tautan berbagi</p>
+            <p>Buka dokumen lalu klik "Bagikan" untuk membuat tautan bagi klien atau tim produksi.</p>
+        </field>
+    </record>
+</odoo>

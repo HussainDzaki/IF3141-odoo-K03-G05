@@ -1,0 +1,111 @@
+// Kartu dokumen bergaya galeri untuk tampilan kanban xie.document.
+.o_xie_doc_kanban {
+    // Bootstrap d-flex memakai !important pada renderer, sehingga perlu ditimpa.
+    .o_kanban_renderer.o_kanban_ungrouped {
+        display: grid !important;
+        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+        gap: 16px;
+        padding: 16px;
+    }
+
+    .o_kanban_record {
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0;
+        background: transparent;
+    }
+
+    .o_kanban_ghost { display: none; }
+
+    .o_xie_doc_card {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        overflow: hidden;
+        border: 1px solid var(--xie-line, #{$border-color});
+        border-radius: 14px;
+        background: var(--xie-card, #{$white});
+        transition: transform .15s ease, box-shadow .15s ease;
+
+        &:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 28px -18px rgba(43, 38, 33, .55);
+        }
+    }
+
+    .o_xie_doc_preview {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        aspect-ratio: 16 / 10;
+        background: #efe8de;
+        color: #9a6b4f;
+        font-size: 38px;
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        &[data-kind="pdf"] { background: #f5e3dc; color: #b4533c; }
+        &[data-kind="cad"] { background: #e3ebe4; color: #4f6f57; }
+        &[data-kind="spreadsheet"] { background: #e2eee6; color: #2f7d4f; }
+        &[data-kind="document"] { background: #e3e9f3; color: #3d5f96; }
+        &[data-kind="archive"] { background: #ece6f2; color: #6b5590; }
+    }
+
+    .o_xie_doc_version {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: rgba(43, 38, 33, .78);
+        color: #fff;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .o_xie_doc_body {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 12px 14px 6px;
+    }
+
+    .o_xie_doc_name {
+        font-weight: 600;
+        line-height: 1.3;
+        word-break: break-word;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .o_xie_doc_folder, .o_xie_doc_date {
+        color: $text-muted;
+        font-size: 12px;
+    }
+
+    .o_xie_doc_footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: auto;
+        padding: 8px 14px 12px;
+    }
+}
+
+.o_xie_share_link {
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    border-radius: 12px;
+    background: #f6f3ee;
+    border: 1px dashed #c9b9a8;
+}

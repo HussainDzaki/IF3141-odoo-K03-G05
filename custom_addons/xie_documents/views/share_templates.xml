@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Halaman publik tautan berbagi (FR-11). Mandiri tanpa aset backend agar ringan untuk klien. -->
+    <template id="share_layout" name="Xie Share Layout">
+        &lt;!DOCTYPE html&gt;
+        <html lang="id">
+            <head>
+                <meta charset="utf-8"/>
+                <meta name="viewport" content="width=device-width, initial-scale=1"/>
+                <meta name="robots" content="noindex, nofollow"/>
+                <title t-esc="title or 'Berkas Dibagikan'"/>
+                <link rel="preconnect" href="https://fonts.googleapis.com"/>
+                <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap"/>
+                <style>
+                    :root { --ink:#2b2621; --muted:#7a6f66; --line:#e7e0d7; --bg:#f6f3ee; --card:#fffdf9; --clay:#9a6b4f; --sage:#6e8b74; }
+                    * { box-sizing: border-box; }
+                    body { margin:0; font-family:"Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
+                    .hero { background:linear-gradient(135deg,#2b2621 0%,#4a3b30 60%,#9a6b4f 130%); color:#f6f3ee; padding:48px 16px 88px; }
+                    .wrap { max-width:1040px; margin:0 auto; padding:0 16px; }
+                    .brand { font-size:13px; letter-spacing:.18em; text-transform:uppercase; opacity:.75; }
+                    h1 { font-size:clamp(24px,4vw,34px); margin:10px 0 6px; font-weight:700; }
+                    .meta { opacity:.8; font-size:14px; }
+                    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:18px; margin-top:-56px; padding-bottom:48px; }
+                    .card { background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden; box-shadow:0 10px 30px -18px rgba(43,38,33,.45); display:flex; flex-direction:column; }
+                    .thumb { aspect-ratio:4/3; background:#efe8de; display:flex; align-items:center; justify-content:center; color:var(--clay); font-weight:700; font-size:20px; letter-spacing:.06em; }
+                    .thumb img { width:100%; height:100%; object-fit:cover; }
+                    .body { padding:14px 16px 16px; display:flex; flex-direction:column; gap:10px; flex:1; }
+                    .name { font-weight:600; font-size:14px; word-break:break-word; }
+                    .actions { display:flex; gap:8px; margin-top:auto; }
+                    .btn { flex:1; text-align:center; text-decoration:none; font-size:13px; font-weight:600; padding:9px 10px; border-radius:10px; border:1px solid var(--line); color:var(--ink); background:#fff; }
+                    .btn.primary { background:var(--clay); border-color:var(--clay); color:#fff; }
+                    .empty, .notice { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:32px; text-align:center; margin-top:-56px; }
+                    footer { text-align:center; color:var(--muted); font-size:12px; padding:0 16px 32px; }
+                </style>
+            </head>
+            <body>
+                <t t-out="0"/>
+            </body>
+        </html>
+    </template>
+
+    <template id="share_page" name="Xie Share Page">
+        <t t-call="xie_documents.share_layout">
+            <t t-set="title" t-value="'Berkas untuk %s' % share.recipient"/>
+            <div class="hero">
+                <div class="wrap">
+                    <div class="brand" t-esc="company.name"/>
+                    <h1>Berkas untuk <t t-esc="share.recipient"/></h1>
+                    <div class="meta">
+                        <t t-esc="len(documents)"/> berkas ·
+                        dibagikan oleh <t t-esc="share.create_uid.name"/> ·
+                        berlaku sampai <t t-esc="share.date_expire.strftime('%d %b %Y')"/>
+                    </div>
+                </div>
+            </div>
+            <div class="wrap">
+                <div t-if="not documents" class="empty">Tidak ada berkas pada tautan ini.</div>
+                <div t-else="" class="grid">
+                    <div t-foreach="documents" t-as="doc" class="card">
+                        <t t-set="file_url" t-value="'/xie/share/%s/file/%s' % (share.token, doc.id)"/>
+                        <div class="thumb">
+                            <img t-if="doc.file_kind == 'image'" t-att-src="file_url" t-att-alt="doc.name" loading="lazy"/>
+                            <span t-else="" t-esc="(doc.name.rsplit('.', 1)[-1] if '.' in doc.name else doc.file_kind).upper()"/>
+                        </div>
+                        <div class="body">
+                            <div class="name" t-esc="doc.name"/>
+                            <div class="actions">
+                                <a class="btn" t-att-href="file_url" target="_blank">Lihat</a>
+                                <a t-if="share.access_mode == 'download'" class="btn primary" t-att-href="file_url + '?download=1'">Unduh</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="wrap" id="xie_share_extra"/>
+            <footer>Tautan ini bersifat pribadi. Mohon tidak meneruskannya kepada pihak lain.</footer>
+        </t>
+    </template>
+
+    <template id="share_unavailable" name="Xie Share Unavailable">
+        <t t-call="xie_documents.share_layout">
+            <t t-set="title" t-value="'Tautan tidak tersedia'"/>
+            <div class="hero"><div class="wrap"><h1>Tautan tidak tersedia</h1></div></div>
+            <div class="wrap">
+                <div class="notice">
+                    <t t-if="share.revoked">Tautan ini telah dicabut oleh pengirim.</t>
+                    <t t-else="">Tautan ini telah kedaluwarsa.</t>
+                    Silakan hubungi CV Xie Interior untuk meminta tautan baru.
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

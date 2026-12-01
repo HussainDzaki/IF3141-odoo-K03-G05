@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="xie_document_version_wizard_view_form" model="ir.ui.view">
+        <field name="name">xie.document.version.wizard.form</field>
+        <field name="model">xie.document.version.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="document_id" readonly="1"/>
+                    <field name="current_version"/>
+                    <field name="datas" filename="filename"/>
+                    <field name="filename" invisible="1"/>
+                    <field name="note" placeholder="mis. Revisi mayor ke-2: ganti material kabinet"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Simpan Versi" class="btn-primary"
+                            confirm="Berkas ini akan menjadi versi aktif. Versi yang sekarang dipindahkan ke Riwayat Versi dan tetap dapat dipulihkan. Lanjutkan?"/>
+                    <button special="cancel" string="Batal" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

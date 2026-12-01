@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="xie_document_tag_category_view_tree" model="ir.ui.view">
+        <field name="name">xie.document.tag.category.tree</field>
+        <field name="model">xie.document.tag.category</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="xie_document_tag_category_view_form" model="ir.ui.view">
+        <field name="name">xie.document.tag.category.form</field>
+        <field name="model">xie.document.tag.category</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <field name="tag_ids">
+                        <tree editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="name"/>
+                            <field name="color" widget="color_picker"/>
+                        </tree>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="xie_document_tag_category_action" model="ir.actions.act_window">
+        <field name="name">Kategori &amp; Tag</field>
+        <field name="res_model">xie.document.tag.category</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+</odoo>
