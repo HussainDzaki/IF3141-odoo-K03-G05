@@ -1,0 +1,141 @@
+// Halaman login dua kolom bernuansa studio interior.
+.o_xie_login {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    background: #f6f3ee;
+
+    @media (max-width: 860px) {
+        grid-template-columns: 1fr;
+        .o_xie_login_art { display: none; }
+    }
+}
+
+.o_xie_login_art {
+    position: relative;
+    overflow: hidden;
+    padding: 56px;
+    color: #f6f3ee;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background:
+        radial-gradient(circle at 80% 15%, rgba(154, 107, 79, .55), transparent 45%),
+        radial-gradient(circle at 10% 90%, rgba(110, 139, 116, .45), transparent 40%),
+        linear-gradient(160deg, #2b2621 0%, #3d322a 60%, #4a3b30 100%);
+
+    .o_xie_brand {
+        font-size: 13px;
+        letter-spacing: .24em;
+        text-transform: uppercase;
+        opacity: .8;
+    }
+
+    h1 {
+        font-size: clamp(30px, 3.4vw, 46px);
+        line-height: 1.1;
+        font-weight: 700;
+        max-width: 12em;
+        margin: 0 0 16px;
+    }
+
+    p {
+        max-width: 30em;
+        opacity: .78;
+        font-size: 15px;
+    }
+
+    // Komposisi "denah" dekoratif
+    .o_xie_plan {
+        position: absolute;
+        right: -40px;
+        bottom: 90px;
+        width: 340px;
+        height: 240px;
+        border: 2px solid rgba(246, 243, 238, .18);
+        border-radius: 18px;
+
+        &::before, &::after {
+            content: "";
+            position: absolute;
+            border: 2px solid rgba(246, 243, 238, .18);
+            border-radius: 12px;
+        }
+        &::before { left: 24px; top: 24px; width: 120px; height: 90px; }
+        &::after { right: 24px; bottom: 24px; width: 150px; height: 110px; background: rgba(154, 107, 79, .25); }
+    }
+
+    .o_xie_chips {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+
+        span {
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(246, 243, 238, .1);
+            border: 1px solid rgba(246, 243, 238, .16);
+            font-size: 12px;
+        }
+    }
+}
+
+.o_xie_login_panel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 16px;
+
+    .o_xie_login_card {
+        width: 100%;
+        max-width: 380px;
+    }
+
+    .o_xie_login_logo {
+        max-height: 56px;
+        max-width: 180px;
+        margin-bottom: 24px;
+    }
+
+    h2 {
+        font-weight: 700;
+        color: #2b2621;
+        margin-bottom: 4px;
+    }
+
+    .o_xie_login_sub {
+        color: #7a6f66;
+        margin-bottom: 28px;
+    }
+
+    .form-control {
+        border-radius: 10px;
+        padding: 10px 12px;
+        border-color: #e1d8cd;
+        background: #fffdf9;
+
+        &:focus {
+            border-color: #9a6b4f;
+            box-shadow: 0 0 0 3px rgba(154, 107, 79, .18);
+        }
+    }
+
+    .btn-primary {
+        background: #9a6b4f;
+        border-color: #9a6b4f;
+        border-radius: 10px;
+        padding: 10px;
+        font-weight: 600;
+
+        &:hover { background: #845a42; border-color: #845a42; }
+    }
+
+    .o_xie_login_footer {
+        margin-top: 28px;
+        font-size: 12px;
+        color: #9a8f86;
+
+        a { color: #9a6b4f; }
+    }
+}
