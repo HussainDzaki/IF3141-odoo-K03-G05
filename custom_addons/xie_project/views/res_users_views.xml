@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- FR-01 / IW-17: daftar pengguna beserta peran dan hak aksesnya. -->
+    <record id="xie_res_users_view_tree_access" model="ir.ui.view">
+        <field name="name">res.users.tree.xie.access</field>
+        <field name="model">res.users</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="login"/>
+                <field name="xie_role" widget="badge"/>
+                <field name="xie_is_system_admin" widget="boolean_toggle" readonly="1"/>
+                <field name="groups_id" widget="many2many_tags" string="Grup Hak Akses" optional="hide"/>
+                <field name="login_date" string="Login Terakhir" optional="show"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="xie_res_users_view_search_access" model="ir.ui.view">
+        <field name="name">res.users.search.xie.access</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <filter name="xie_group_role" string="Peran Jabatan" context="{'group_by': 'xie_role'}"/>
+                <filter name="xie_has_role" string="Pengguna CV Xie" domain="[('xie_role', '!=', False)]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="xie_res_users_access_action" model="ir.actions.act_window">
+        <field name="name">Daftar Hak Akses</field>
+        <field name="res_model">res.users</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="xie_res_users_view_tree_access"/>
+        <field name="context">{'search_default_xie_group_role': 1, 'search_default_xie_has_role': 1}</field>
+    </record>
+</odoo>

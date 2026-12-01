@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_xie_feedback" name="Feedback Klien" parent="project.menu_project_management"
+              action="xie_task_feedback_action" sequence="40"/>
+    <menuitem id="menu_xie_task_calendar" name="Kalender Tugas" parent="project.menu_project_management"
+              action="xie_task_calendar_action" sequence="45"/>
+    <menuitem id="menu_xie_project_archive" name="Arsip Proyek" parent="project.menu_projects"
+              action="xie_project_archive_action" groups="group_designer_supervisor" sequence="30"/>
+    <menuitem id="menu_xie_project_calendar" name="Kalender Proyek" parent="project.menu_projects"
+              action="xie_project_calendar_action" sequence="20"/>
+    <menuitem id="menu_xie_workload" name="Beban Kerja Design Team" parent="project.menu_project_report"
+              action="xie_task_workload_action" groups="group_designer_supervisor" sequence="5"/>
+    <menuitem id="menu_xie_users_access" name="Daftar Hak Akses" parent="base.menu_users"
+              action="xie_res_users_access_action" groups="base.group_erp_manager" sequence="1"/>
+</odoo>
