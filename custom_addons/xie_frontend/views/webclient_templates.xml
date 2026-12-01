@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Font antarmuka untuk backend dan halaman login. -->
+    <template id="layout_fonts" inherit_id="web.layout" name="Xie Fonts">
+        <xpath expr="//head/meta[@charset]" position="after">
+            <link rel="preconnect" href="https://fonts.googleapis.com"/>
+            <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+            <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap"/>
+        </xpath>
+    </template>
+
+    <!-- Halaman login dua kolom. Form bawaan tetap dirender lewat t-out="0". -->
+    <template id="login_layout" inherit_id="web.login_layout" name="Xie Login Layout">
+        <xpath expr="//div[hasclass('container')]" position="replace">
+            <div class="o_xie_login">
+                <aside class="o_xie_login_art">
+                    <div class="o_xie_brand">CV Xie Interior</div>
+                    <div>
+                        <h1>Satu ruang untuk proyek, tugas, dan berkas desain.</h1>
+                        <p>Pantau progres proyek, catat feedback klien, dan simpan setiap versi desain
+                            secara terpusat, tanpa bergantung pada grup chat.</p>
+                    </div>
+                    <div class="o_xie_chips">
+                        <span>Kanban Tugas</span><span>Feedback &amp; Revisi</span>
+                        <span>Arsip Dokumen</span><span>Linimasa Proyek</span>
+                    </div>
+                    <div class="o_xie_plan" aria-hidden="true"/>
+                </aside>
+                <main class="o_xie_login_panel">
+                    <div t-attf-class="o_xie_login_card o_database_list {{login_card_classes}}">
+                        <h2>Selamat datang</h2>
+                        <p class="o_xie_login_sub">Masuk dengan akun kantor Anda.</p>
+                        <t t-out="0"/>
+                        <div class="o_xie_login_footer" t-if="not disable_footer">
+                            <t t-if="not disable_database_manager">
+                                <a href="/web/database/manager">Kelola Database</a> ·
+                            </t>
+                            Dibangun di atas Odoo 17 Community
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </xpath>
+    </template>
+</odoo>

@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="xie_frontend.Dashboard">
+        <div class="o_action o_xie_dash">
+            <div t-if="!state.data" class="o_xie_dash_loading">Memuat dasbor…</div>
+            <t t-else="">
+                <t t-set="d" t-value="state.data"/>
+                <!-- Hero -->
+                <header class="o_xie_hero">
+                    <div class="o_xie_hero_text">
+                        <div class="o_xie_hero_date" t-esc="todayLabel"/>
+                        <h1><t t-esc="greeting"/>, <t t-esc="d.user.name"/></h1>
+                        <div class="o_xie_hero_meta">
+                            <span t-if="d.user.role" class="o_xie_pill" t-esc="d.user.role"/>
+                            <span>Ringkasan proyek dan berkas desain CV Xie Interior</span>
+                        </div>
+                    </div>
+                    <div class="o_xie_hero_actions">
+                        <select class="form-select o_xie_select" t-on-change="onProjectChange">
+                            <option value="">Semua proyek</option>
+                            <t t-foreach="d.project_options" t-as="p" t-key="p.id">
+                                <option t-att-value="p.id" t-att-selected="p.id === state.projectId" t-esc="p.name"/>
+                            </t>
+                        </select>
+                        <div class="o_xie_quick">
+                            <button class="btn" t-on-click="() => this.openAction('project.open_view_project_all')"><i class="fa fa-th-large"/> Proyek</button>
+                            <button class="btn" t-on-click="() => this.openAction('project.action_view_my_task')"><i class="fa fa-check-square-o"/> Tugas Saya</button>
+                            <button class="btn" t-on-click="() => this.openAction('xie_documents.xie_document_action')"><i class="fa fa-folder-open-o"/> Dokumen</button>
+                            <button class="btn btn-accent" t-on-click="() => this.openAction('xie_documents.xie_document_upload_wizard_action')"><i class="fa fa-cloud-upload"/> Unggah</button>
+                        </div>
+                    </div>
+                </header>
+
+                <div class="o_xie_body" t-att-class="{'o_xie_loading': state.loading}">
+                    <!-- KPI -->
+                    <section class="o_xie_kpis">
+                        <button class="o_xie_kpi" t-on-click="() => this.openKpi('projects')">
+                            <i class="fa fa-briefcase"/><span class="o_xie_kpi_value" t-esc="d.kpis.projects"/><span class="o_xie_kpi_label">Proyek</span>
+                        </button>
+                        <button class="o_xie_kpi" t-on-click="() => this.openKpi('open')">
+                            <i class="fa fa-tasks"/><span class="o_xie_kpi_value" t-esc="d.kpis.open_tasks"/><span class="o_xie_kpi_label">Tugas aktif</span>
+                        </button>
+                        <button class="o_xie_kpi o_xie_kpi_danger" t-on-click="() => this.openKpi('late')">
+                            <i class="fa fa-exclamation-triangle"/><span class="o_xie_kpi_value" t-esc="d.kpis.late_tasks"/><span class="o_xie_kpi_label">Terlambat</span>
+                        </button>
+                        <button class="o_xie_kpi o_xie_kpi_warning" t-on-click="() => this.openKpi('soon')">
+                            <i class="fa fa-hourglass-half"/><span class="o_xie_kpi_value" t-esc="d.kpis.soon_tasks"/><span class="o_xie_kpi_label">≤ 2 hari lagi</span>
+                        </button>
+                        <button class="o_xie_kpi" t-on-click="() => this.openKpi('revision')">
+                            <i class="fa fa-refresh"/><span class="o_xie_kpi_value" t-esc="d.kpis.need_revision"/><span class="o_xie_kpi_label">Perlu revisi</span>
+                        </button>
+                        <button class="o_xie_kpi" t-on-click="() => this.openKpi('documents')">
+                            <i class="fa fa-files-o"/><span class="o_xie_kpi_value" t-esc="d.kpis.documents"/><span class="o_xie_kpi_label">Dokumen</span>
+                        </button>
+                    </section>
+
+                    <div class="o_xie_grid">
+                        <!-- Progres proyek -->
+                        <section class="o_xie_card o_xie_span_7">
+                            <div class="o_xie_card_head"><h3>Progres Proyek</h3><span class="text-muted small">tugas selesai / total</span></div>
+                            <div t-if="!d.projects.length" class="o_xie_empty">Belum ada proyek.</div>
+                            <div class="o_xie_projects">
+                                <div t-foreach="d.projects" t-as="p" t-key="p.id" class="o_xie_project_row" t-on-click="() => this.openRecord('project.project', p.id)">
+                                    <svg class="o_xie_ring" viewBox="0 0 56 56" aria-hidden="true">
+                                        <circle cx="28" cy="28" r="22" class="o_xie_ring_bg"/>
+                                        <circle cx="28" cy="28" r="22" class="o_xie_ring_fg" t-att-stroke-dasharray="ringDash(p.progress)"/>
+                                        <text x="28" y="32" text-anchor="middle"><t t-esc="p.progress"/>%</text>
+                                    </svg>
+                                    <div class="o_xie_project_info">
+                                        <div class="o_xie_project_name" t-esc="p.name"/>
+                                        <div class="o_xie_project_meta">
+                                            <span t-if="p.client"><i class="fa fa-user-o"/> <t t-esc="p.client"/></span>
+                                            <span><i class="fa fa-calendar-o"/> <t t-esc="fmtDate(p.date_start)"/> – <t t-esc="fmtDate(p.date_end)"/></span>
+                                        </div>
+                                        <div t-if="p.material_status" class="o_xie_project_material"><i class="fa fa-cubes"/> Validasi material: <t t-esc="p.material_status"/></div>
+                                    </div>
+                                    <div class="o_xie_project_counts">
+                                        <span><b t-esc="p.done"/>/<t t-esc="p.total"/></span>
+                                        <span t-if="p.late" class="o_xie_badge_late"><t t-esc="p.late"/> terlambat</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Tahapan & status -->
+                        <section class="o_xie_card o_xie_span_5">
+                            <div class="o_xie_card_head"><h3>Tugas Aktif per Tahap</h3></div>
+                            <div t-if="!d.stages.length" class="o_xie_empty">Tidak ada tugas aktif.</div>
+                            <div class="o_xie_bars">
+                                <div t-foreach="d.stages" t-as="s" t-key="s.name" class="o_xie_bar_row">
+                                    <span class="o_xie_bar_label" t-esc="s.name"/>
+                                    <div class="o_xie_bar_track"><div class="o_xie_bar_fill" t-attf-style="width: {{ s.count / stageMax * 100 }}%"/></div>
+                                    <span class="o_xie_bar_value" t-esc="s.count"/>
+                                </div>
+                            </div>
+                            <div class="o_xie_card_head mt-3"><h3>Status Tugas</h3></div>
+                            <div class="o_xie_stack">
+                                <div t-foreach="d.states" t-as="s" t-key="s.key" t-attf-class="o_xie_stack_seg o_xie_state_{{ stateClass(s.key) }}"
+                                     t-attf-style="width: {{ s.count / stateTotal * 100 }}%" t-att-title="s.name + ': ' + s.count"/>
+                            </div>
+                            <div class="o_xie_legend">
+                                <span t-foreach="d.states" t-as="s" t-key="s.key"><i t-attf-class="o_xie_dot o_xie_state_{{ stateClass(s.key) }}"/><t t-esc="s.name"/> · <b t-esc="s.count"/></span>
+                            </div>
+                        </section>
+
+                        <!-- Linimasa -->
+                        <section class="o_xie_card o_xie_span_12">
+                            <div class="o_xie_card_head">
+                                <h3>Linimasa</h3>
+                                <div class="o_xie_seg">
+                                    <button t-att-class="{'active': state.timelineBy === 'project'}" t-on-click="() => this.setTimelineBy('project')">Proyek</button>
+                                    <button t-att-class="{'active': state.timelineBy === 'task'}" t-on-click="() => this.setTimelineBy('task')">Tugas per Proyek</button>
+                                    <button t-att-class="{'active': state.timelineBy === 'user'}" t-on-click="() => this.setTimelineBy('user')">Tugas per Penanggung Jawab</button>
+                                </div>
+                            </div>
+                            <div t-if="timelineEmpty" class="o_xie_empty">Tidak ada jadwal pada rentang ini. Isi tanggal mulai/target proyek atau rencana mulai/tenggat tugas.</div>
+                            <div t-else="" class="o_xie_timeline">
+                                <div class="o_xie_tl_axis">
+                                    <div class="o_xie_tl_label_col"/>
+                                    <div class="o_xie_tl_track">
+                                        <span t-foreach="timelineTicks" t-as="tick" t-key="tick.key" class="o_xie_tl_tick" t-att-style="tick.style" t-esc="tick.label"/>
+                                        <span class="o_xie_tl_today_label" t-att-style="todayStyle">Hari ini</span>
+                                    </div>
+                                </div>
+                                <t t-foreach="d.timeline.groups" t-as="g" t-key="g.label">
+                                    <div t-if="d.timeline.groups.length > 1" class="o_xie_tl_group" t-esc="g.label"/>
+                                    <div t-foreach="g.items" t-as="item" t-key="item.model + item.id" class="o_xie_tl_row">
+                                        <div class="o_xie_tl_label_col">
+                                            <div class="o_xie_tl_name" t-esc="item.label"/>
+                                            <div class="o_xie_tl_sub" t-esc="item.sub"/>
+                                        </div>
+                                        <div class="o_xie_tl_track">
+                                            <span t-foreach="timelineTicks" t-as="tick" t-key="tick.key" class="o_xie_tl_grid" t-att-style="tick.style"/>
+                                            <span class="o_xie_tl_today" t-att-style="todayStyle"/>
+                                            <button t-attf-class="o_xie_tl_bar o_xie_tl_{{ item.status }}" t-att-style="barStyle(item)"
+                                                    t-att-title="item.label + ' (' + fmtDate(item.start) + ' – ' + fmtDate(item.end) + ')'"
+                                                    t-on-click="() => this.openRecord(item.model, item.id)">
+                                                <t t-esc="fmtDate(item.start)"/> – <t t-esc="fmtDate(item.end)"/>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </t>
+                                <div class="o_xie_legend mt-2">
+                                    <span><i class="o_xie_dot o_xie_tl_running"/>Berjalan</span>
+                                    <span><i class="o_xie_dot o_xie_tl_upcoming"/>Akan datang</span>
+                                    <span><i class="o_xie_dot o_xie_tl_late"/>Terlambat</span>
+                                    <span><i class="o_xie_dot o_xie_tl_done"/>Selesai</span>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Tugas terlambat -->
+                        <section class="o_xie_card o_xie_span_6">
+                            <div class="o_xie_card_head"><h3>Tugas Terlambat</h3><button class="btn btn-link btn-sm" t-on-click="() => this.openKpi('late')">Lihat semua</button></div>
+                            <div t-if="!d.late_tasks.length" class="o_xie_empty o_xie_empty_ok"><i class="fa fa-check-circle"/> Tidak ada tugas terlambat.</div>
+                            <div t-foreach="d.late_tasks" t-as="t" t-key="t.id" class="o_xie_late_row" t-on-click="() => this.openRecord('project.task', t.id)">
+                                <div>
+                                    <div class="o_xie_late_name" t-esc="t.name"/>
+                                    <div class="o_xie_late_meta"><t t-esc="t.project"/> · <t t-esc="t.stage"/> · <t t-esc="t.assignees or 'Belum ditugaskan'"/></div>
+                                </div>
+                                <span class="o_xie_badge_late"><t t-esc="t.days_late"/> hari</span>
+                            </div>
+                        </section>
+
+                        <!-- Beban kerja -->
+                        <section class="o_xie_card o_xie_span_6">
+                            <div class="o_xie_card_head">
+                                <h3>Beban Kerja Design Team</h3>
+                                <div class="o_xie_seg o_xie_seg_sm">
+                                    <button t-att-class="{'active': state.period === 'all'}" t-on-click="() => this.setPeriod('all')">Semua</button>
+                                    <button t-att-class="{'active': state.period === 'month'}" t-on-click="() => this.setPeriod('month')">Bulan ini</button>
+                                    <button t-att-class="{'active': state.period === 'last30'}" t-on-click="() => this.setPeriod('last30')">30 hari</button>
+                                </div>
+                            </div>
+                            <div t-if="!d.workload.length" class="o_xie_empty">Belum ada pengguna berperan Design Team.</div>
+                            <table t-else="" class="o_xie_table">
+                                <thead><tr><th>Anggota</th><th>Aktif</th><th>Selesai</th><th>Terlambat</th></tr></thead>
+                                <tbody>
+                                    <tr t-foreach="d.workload" t-as="w" t-key="w.id">
+                                        <td>
+                                            <img class="o_xie_avatar" t-attf-src="/web/image/res.users/{{ w.id }}/avatar_128" alt=""/>
+                                            <t t-esc="w.name"/>
+                                        </td>
+                                        <td><button class="o_xie_num" t-on-click="() => this.openWorkload(w.id, 'active')" t-esc="w.active"/></td>
+                                        <td><button class="o_xie_num o_xie_num_ok" t-on-click="() => this.openWorkload(w.id, 'done')" t-esc="w.done"/></td>
+                                        <td><span t-att-class="w.late ? 'o_xie_badge_late' : 'text-muted'" t-esc="w.late"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </section>
+
+                        <!-- Dokumen terbaru -->
+                        <section class="o_xie_card o_xie_span_12">
+                            <div class="o_xie_card_head"><h3>Dokumen Terbaru</h3><button class="btn btn-link btn-sm" t-on-click="() => this.openKpi('documents')">Buka arsip</button></div>
+                            <div t-if="!d.recent_documents.length" class="o_xie_empty">Belum ada dokumen. Unggah berkas pertama atau lampirkan pada kartu tugas.</div>
+                            <div class="o_xie_docs">
+                                <button t-foreach="d.recent_documents" t-as="doc" t-key="doc.id" class="o_xie_doc" t-on-click="() => this.openRecord('xie.document', doc.id)">
+                                    <span t-attf-class="o_xie_doc_icon o_xie_kind_{{ doc.kind }}">
+                                        <img t-if="doc.kind === 'image'" t-attf-src="/web/image/xie.document/{{ doc.id }}/datas/120x120" alt=""/>
+                                        <i t-else="" t-attf-class="fa {{ kindIcon(doc.kind) }}"/>
+                                    </span>
+                                    <span class="o_xie_doc_text">
+                                        <span class="o_xie_doc_title" t-esc="doc.name"/>
+                                        <span class="o_xie_doc_meta"><t t-esc="doc.folder"/> · v<t t-esc="doc.version"/> · <t t-esc="fmtDate(doc.date)"/></span>
+                                    </span>
+                                </button>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>

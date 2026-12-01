@@ -1,0 +1,27 @@
+// Palet "Linen & Walnut" CV Xie Interior.
+$xie-espresso: #2b2621;
+$xie-walnut: #4a3b30;
+$xie-clay: #9a6b4f;
+$xie-sage: #6e8b74;
+$xie-linen: #f6f3ee;
+$xie-sand: #efe8de;
+
+$o-community-color: $xie-clay;
+$o-enterprise-color: $xie-clay;
+$o-brand-odoo: $xie-espresso;
+$o-brand-primary: $xie-clay;
+
+$o-success: #4f8a5f;
+$o-info: #4d7a99;
+$o-warning: #d39a2c;
+$o-danger: #b4533c;
+
+$o-webclient-background-color: $xie-linen;
+$o-system-fonts: ("Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji");
+
+$o-navbar-height: 52px;
+$o-navbar-background: $xie-espresso;
+$o-navbar-border-bottom: 1px solid $xie-espresso;
+$o-navbar-entry-bg--hover: rgba(246, 243, 238, .08);
+$o-navbar-entry-border-radius: 8px;
+$o-navbar-badge-bg: $xie-sage;

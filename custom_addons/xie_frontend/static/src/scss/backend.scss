@@ -1,0 +1,143 @@
+// Penyesuaian visual klien web Odoo agar lebih lapang dan hangat.
+:root {
+    --xie-espresso: #2b2621;
+    --xie-clay: #9a6b4f;
+    --xie-sage: #6e8b74;
+    --xie-linen: #f6f3ee;
+    --xie-sand: #efe8de;
+    --xie-line: #e7e0d7;
+    --xie-card: #fffdf9;
+    --xie-shadow: 0 12px 30px -20px rgba(43, 38, 33, .55);
+}
+
+.o_web_client {
+    letter-spacing: -.005em;
+}
+
+// Navbar
+.o_main_navbar {
+    padding-left: 6px;
+    padding-right: 6px;
+    box-shadow: 0 6px 18px -14px rgba(0, 0, 0, .9);
+
+    .o_menu_brand {
+        font-weight: 700;
+        letter-spacing: .02em;
+    }
+}
+
+// Control panel & breadcrumb
+.o_control_panel {
+    background: transparent;
+    border-bottom: 1px solid var(--xie-line);
+
+    .breadcrumb-item.active, .o_last_breadcrumb_item {
+        font-weight: 700;
+        color: var(--xie-espresso);
+    }
+}
+
+// Form sheet
+.o_form_view .o_form_sheet_bg {
+    background: var(--xie-linen);
+
+    > .o_form_sheet {
+        border: 1px solid var(--xie-line);
+        border-radius: 16px;
+        box-shadow: var(--xie-shadow);
+    }
+}
+
+.o_form_view .oe_title h1 {
+    font-weight: 700;
+}
+
+.o_form_view .o_form_statusbar {
+    background: transparent;
+}
+
+.o_arrow_button.btn-secondary.o_arrow_button_current {
+    background-color: var(--xie-clay) !important;
+    color: #fff !important;
+}
+
+// Kanban
+.o_kanban_view:not(.o_xie_doc_kanban) {
+    .o_kanban_record:not(.o_kanban_ghost) {
+        border: 1px solid var(--xie-line);
+        border-radius: 12px;
+        box-shadow: 0 2px 0 rgba(43, 38, 33, .03);
+        transition: box-shadow .15s ease, transform .15s ease;
+
+        &:hover {
+            box-shadow: var(--xie-shadow);
+            transform: translateY(-1px);
+        }
+    }
+
+    .o_kanban_group {
+        border-radius: 14px;
+    }
+
+    &.o_kanban_grouped .o_kanban_group:not(.o_column_folded) {
+        background-color: rgba(239, 232, 222, .55);
+        margin: 0 6px;
+    }
+
+    .o_kanban_header_title .o_column_title {
+        font-weight: 700;
+    }
+}
+
+// List
+.o_list_view .o_list_table {
+    thead th {
+        background: var(--xie-sand);
+        font-weight: 600;
+        color: #5b4c40;
+    }
+
+    tbody tr:hover > td {
+        background-color: rgba(154, 107, 79, .05);
+    }
+}
+
+// Buttons & badges
+.btn {
+    border-radius: 9px;
+    font-weight: 600;
+}
+
+.badge.rounded-pill, .o_tag {
+    font-weight: 600;
+}
+
+// Search panel (Documents)
+.o_search_panel {
+    background: var(--xie-card);
+    border-right: 1px solid var(--xie-line);
+
+    .o_search_panel_section_header {
+        font-weight: 700;
+        color: var(--xie-clay);
+        letter-spacing: .04em;
+    }
+
+    .o_search_panel_category_value .o_search_panel_label.active,
+    .active > header .o_search_panel_label_title {
+        color: var(--xie-clay);
+        font-weight: 700;
+    }
+}
+
+// Chatter
+.o-mail-Chatter {
+    background: var(--xie-linen);
+}
+
+// Dialog
+.modal-content {
+    border-radius: 16px;
+    border: 0;
+    overflow: hidden;
+}
