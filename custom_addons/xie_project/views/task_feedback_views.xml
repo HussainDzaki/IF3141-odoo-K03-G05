@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="xie_task_feedback_view_tree" model="ir.ui.view">
+        <field name="name">xie.task.feedback.tree</field>
+        <field name="model">xie.task.feedback</field>
+        <field name="arch" type="xml">
+            <tree decoration-success="decision == 'approved'" decoration-warning="decision == 'revision'">
+                <field name="decision_date"/>
+                <field name="project_id" optional="show"/>
+                <field name="task_id" optional="show"/>
+                <field name="subject"/>
+                <field name="decision" widget="badge" decoration-success="decision == 'approved'" decoration-warning="decision == 'revision'"/>
+                <field name="revision_type" optional="show"/>
+                <field name="round_no" string="Putaran"/>
+                <field name="team_response" widget="badge" optional="show"
+                       decoration-warning="team_response == 'pending'" decoration-success="team_response == 'accepted'"
+                       decoration-danger="team_response == 'rejected'"/>
+                <field name="client_contact"/>
+                <field name="source" widget="badge" optional="show" decoration-info="source == 'client_link'"/>
+                <field name="feedback" optional="hide"/>
+                <field name="attachment_ids" widget="many2many_tags" optional="show"/>
+                <field name="create_uid" string="Dicatat oleh" widget="many2one_avatar_user"/>
+                <field name="create_date" string="Waktu Pencatatan" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="xie_task_feedback_view_form" model="ir.ui.view">
+        <field name="name">xie.task.feedback.form</field>
+        <field name="model">xie.task.feedback</field>
+        <field name="arch" type="xml">
+            <form>
+                <header invisible="not team_response">
+                    <button name="action_xie_open_response" type="object" string="Tanggapi Revisi"
+                            class="btn-primary" icon="fa-reply" invisible="team_response != 'pending'"
+                            groups="xie_project.group_design_team"/>
+                    <field name="team_response" widget="statusbar" invisible="team_response != 'pending'"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning" role="status" invisible="team_response != 'pending'">
+                        Revisi mayor ini melebihi batas 3 kali. Tim desain perlu <b>menerima</b> atau
+                        <b>menolak</b>-nya sebelum tugas dipindahkan ke tahap Revisi.
+                    </div>
+                    <group>
+                        <group>
+                            <field name="task_id" readonly="id or context.get('default_task_id')" force_save="1"/>
+                            <field name="subject" widget="radio" options="{'horizontal': true}"/>
+                            <field name="decision" widget="radio" options="{'horizontal': true}"/>
+                            <field name="revision_type" widget="radio" options="{'horizontal': true}"
+                                   invisible="decision != 'revision'" required="decision == 'revision'"/>
+                            <field name="round_no" invisible="not round_no"/>
+                        </group>
+                        <group>
+                            <field name="client_contact" placeholder="mis. Ibu Sinta (pemilik rumah)"/>
+                            <field name="decision_date"/>
+                            <field name="source" invisible="not id"/>
+                            <field name="share_id" invisible="not share_id"/>
+                            <field name="create_uid" string="Dicatat oleh" invisible="not id"/>
+                            <field name="create_date" string="Waktu Pencatatan" invisible="not id"/>
+                        </group>
+                    </group>
+                    <label for="feedback"/>
+                    <field name="feedback" placeholder="Satu poin per baris, mis.&#10;- Ganti warna kabinet dapur ke sage&#10;- Lampu gantung lebih kecil"
+                           required="decision == 'revision'"/>
+                    <label for="attachment_ids" string="Lampiran / Bukti (tangkapan layar chat, surel, referensi)"/>
+                    <field name="attachment_ids" widget="many2many_binary"/>
+                    <group string="Tanggapan Tim (revisi di atas batas)" invisible="team_response in (False, 'pending')">
+                        <field name="team_response" widget="badge"
+                               decoration-success="team_response == 'accepted'" decoration-danger="team_response == 'rejected'"/>
+                        <field name="response_note"/>
+                        <field name="response_uid"/>
+                        <field name="response_date"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="xie_task_feedback_view_search" model="ir.ui.view">
+        <field name="name">xie.task.feedback.search</field>
+        <field name="model">xie.task.feedback</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="task_id"/>
+                <field name="project_id"/>
+                <field name="client_contact"/>
+                <field name="feedback"/>
+                <filter name="approved" string="Disetujui" domain="[('decision', '=', 'approved')]"/>
+                <filter name="revision" string="Perlu Revisi" domain="[('decision', '=', 'revision')]"/>
+                <filter name="pending_response" string="Menunggu Tanggapan Tim" domain="[('team_response', '=', 'pending')]"/>
+                <filter name="from_client" string="Dari Klien (Tautan)" domain="[('source', '=', 'client_link')]"/>
+                <filter name="major" string="Revisi Mayor" domain="[('revision_type', '=', 'major'), ('decision', '=', 'revision')]"/>
+                <group expand="0" string="Kelompokkan">
+                    <filter name="group_project" string="Proyek" context="{'group_by': 'project_id'}"/>
+                    <filter name="group_task" string="Tugas" context="{'group_by': 'task_id'}"/>
+                    <filter name="group_decision" string="Keputusan" context="{'group_by': 'decision'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="xie_feedback_response_wizard_view_form" model="ir.ui.view">
+        <field name="name">xie.feedback.response.wizard.form</field>
+        <field name="model">xie.feedback.response.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <p class="text-muted">
+                    Klien meminta revisi mayor melebihi batas 3 kali. Bila diterima, tugas dipindahkan ke tahap
+                    Revisi. Bila ditolak, tugas tetap di tahapnya dan alasan penolakan dicatat di chatter
+                    untuk disampaikan ke klien.
+                </p>
+                <group>
+                    <field name="feedback_id" invisible="1"/>
+                    <field name="task_id" readonly="1"/>
+                    <field name="round_no" string="Revisi Mayor ke-" readonly="1"/>
+                    <field name="client_contact" readonly="1"/>
+                    <field name="feedback" string="Poin Revisi" readonly="1"/>
+                    <field name="note" placeholder="Wajib diisi bila menolak, mis. revisi lanjutan dikenai biaya tambahan sesuai kontrak"/>
+                </group>
+                <footer>
+                    <button name="action_accept" type="object" string="Terima Revisi" class="btn-primary" icon="fa-check"/>
+                    <button name="action_reject" type="object" string="Tolak Revisi" class="btn-danger" icon="fa-times"
+                            confirm="Tolak revisi ini? Tugas tetap di tahapnya dan klien perlu diberi tahu alasannya."/>
+                    <button special="cancel" string="Batal" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="xie_task_feedback_action" model="ir.actions.act_window">
+        <field name="name">Feedback &amp; Persetujuan Klien</field>
+        <field name="res_model">xie.task.feedback</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Belum ada feedback klien</p>
+            <p>Catat feedback dan persetujuan klien dari kartu tugas melalui tombol "Catat Feedback Klien".</p>
+        </field>
+    </record>
+</odoo>

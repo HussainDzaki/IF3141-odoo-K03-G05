@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Peran jabatan CV Xie Interior (FR-01). Grup disusun berantai melalui implied_ids sehingga
+        formulir pengguna menampilkan satu pilihan peran. Hak teknis diturunkan ke grup Project
+        dan Documents. Administrator Sistem (OW-01) = grup bawaan Settings (base.group_system).
+    -->
+    <record id="module_category_xie" model="ir.module.category">
+        <field name="name">CV Xie Interior</field>
+        <field name="description">Peran jabatan pengguna sistem.</field>
+        <field name="sequence">1</field>
+    </record>
+
+    <record id="group_design_team" model="res.groups">
+        <field name="name">Design Team</field>
+        <field name="category_id" ref="module_category_xie"/>
+        <field name="implied_ids" eval="[(4, ref('project.group_project_user')), (4, ref('xie_documents.group_document_user'))]"/>
+    </record>
+
+    <record id="group_designer_supervisor" model="res.groups">
+        <field name="name">Designer Supervisor</field>
+        <field name="category_id" ref="module_category_xie"/>
+        <field name="implied_ids" eval="[(4, ref('group_design_team')), (4, ref('project.group_project_manager')), (4, ref('xie_documents.group_document_manager'))]"/>
+    </record>
+
+    <record id="group_operational" model="res.groups">
+        <field name="name">Operational</field>
+        <field name="category_id" ref="module_category_xie"/>
+        <field name="implied_ids" eval="[(4, ref('group_designer_supervisor'))]"/>
+    </record>
+
+    <record id="group_director" model="res.groups">
+        <field name="name">Director</field>
+        <field name="category_id" ref="module_category_xie"/>
+        <field name="implied_ids" eval="[(4, ref('group_operational'))]"/>
+        <field name="users" eval="[(4, ref('base.user_admin'))]"/>
+    </record>
+</odoo>

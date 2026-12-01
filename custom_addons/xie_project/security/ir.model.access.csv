@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_xie_task_feedback_team,xie.task.feedback design team,model_xie_task_feedback,group_design_team,1,0,1,0
+access_xie_task_feedback_supervisor,xie.task.feedback supervisor,model_xie_task_feedback,group_designer_supervisor,1,1,1,1
+access_xie_project_cancel_wizard_supervisor,xie.project.cancel.wizard supervisor,model_xie_project_cancel_wizard,group_designer_supervisor,1,1,1,1
+access_xie_feedback_response_wizard_team,xie.feedback.response.wizard design team,model_xie_feedback_response_wizard,group_design_team,1,1,1,1

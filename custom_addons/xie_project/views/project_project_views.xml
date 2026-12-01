@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="edit_project_inherit_xie" model="ir.ui.view">
+        <field name="name">project.project.form.xie</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.edit_project"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_xie_open_documents" type="object" class="oe_stat_button" icon="fa-folder-open">
+                    <field name="xie_document_count" widget="statinfo" string="Dokumen"/>
+                </button>
+            </div>
+            <field name="partner_id" position="attributes">
+                <attribute name="string">Klien</attribute>
+            </field>
+            <field name="partner_id" position="after">
+                <field name="xie_service_type"/>
+            </field>
+            <xpath expr="//field[@name='date_start']" position="after">
+                <field name="xie_progress" widget="progressbar" invisible="not id"/>
+                <field name="xie_material_task_id" invisible="not xie_material_task_id"/>
+                <field name="xie_material_status" invisible="not xie_material_task_id"/>
+                <field name="xie_folder_id" invisible="not xie_folder_id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_project_inherit_xie" model="ir.ui.view">
+        <field name="name">project.project.tree.xie</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.view_project"/>
+        <field name="arch" type="xml">
+            <field name="partner_id" position="after">
+                <field name="xie_service_type" optional="show"/>
+            </field>
+            <field name="user_id" position="after">
+                <field name="xie_progress" widget="progressbar" optional="show"/>
+                <field name="xie_material_status" optional="show"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_project_kanban_inherit_xie" model="ir.ui.view">
+        <field name="name">project.project.kanban.xie</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.view_project_kanban"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('o_kanban_primary_left')]/div[hasclass('o_primary')]" position="inside">
+                <div class="o_xie_project_progress mt-2" title="Persentase tugas selesai">
+                    <field name="xie_progress" widget="progressbar"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- FR-14: kalender proyek berdasarkan tanggal mulai dan target selesai. -->
+    <record id="xie_project_view_calendar" model="ir.ui.view">
+        <field name="name">project.project.calendar.xie</field>
+        <field name="model">project.project</field>
+        <field name="arch" type="xml">
+            <calendar date_start="date_start" date_stop="date" color="user_id" mode="month"
+                      quick_create="0" event_open_popup="true" string="Kalender Proyek">
+                <field name="partner_id" string="Klien"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="xie_service_type"/>
+                <field name="xie_progress" widget="progressbar"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="xie_project_calendar_action" model="ir.actions.act_window">
+        <field name="name">Kalender Proyek</field>
+        <field name="res_model">project.project</field>
+        <field name="view_mode">calendar,tree,form</field>
+        <field name="view_id" ref="xie_project_view_calendar"/>
+    </record>
+</odoo>

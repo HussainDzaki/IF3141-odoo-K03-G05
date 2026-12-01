@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_task_form2_inherit_xie" model="ir.ui.view">
+        <field name="name">project.task.form.xie</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_form2"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <field name="xie_project_archived" invisible="1"/>
+                <button name="action_xie_add_feedback" type="object" string="Catat Feedback Klien"
+                        icon="fa-comments-o" class="btn-secondary" invisible="not id or xie_project_archived"/>
+                <button name="action_xie_request_approval" type="object" string="Minta Persetujuan Klien"
+                        icon="fa-paper-plane-o" class="btn-secondary" invisible="not id or xie_project_archived"/>
+            </xpath>
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-warning mb-0 rounded-0" role="status" invisible="not xie_project_archived">
+                    <i class="fa fa-lock me-1" title="Hanya-baca"/>Tugas ini milik proyek terarsip dan hanya dapat dilihat.
+                    Pulihkan proyek dari <strong>Project → Arsip Proyek</strong> untuk mengubahnya.
+                </div>
+                <field name="xie_revision_pending" invisible="1"/>
+                <div class="alert alert-warning mb-0 rounded-0" role="status" invisible="not xie_revision_pending">
+                    <i class="fa fa-exclamation-triangle me-1" title="Perlu tanggapan"/>Klien meminta revisi mayor melebihi
+                    batas 3 kali. Buka tab <strong>Feedback Klien</strong> lalu klik <strong>Tanggapi</strong> untuk
+                    menerima atau menolaknya.
+                </div>
+            </xpath>
+            <div name="button_box" position="inside">
+                <button name="action_xie_open_documents" type="object" class="oe_stat_button" icon="fa-folder-open"
+                        invisible="not project_id">
+                    <field name="xie_document_count" widget="statinfo" string="Dokumen"/>
+                </button>
+            </div>
+            <xpath expr="//label[@for='date_deadline']" position="before">
+                <field name="xie_date_start"/>
+            </xpath>
+            <xpath expr="//div[@id='date_deadline_and_recurring_task']" position="after">
+                <field name="xie_deadline_state" invisible="xie_deadline_state in ('none', 'closed')"
+                       widget="badge" decoration-success="xie_deadline_state == 'ok'"
+                       decoration-warning="xie_deadline_state == 'soon'" decoration-danger="xie_deadline_state == 'late'"/>
+                <field name="xie_approval_state" widget="badge"
+                       decoration-success="xie_approval_state == 'approved'" decoration-warning="xie_approval_state == 'revision'"/>
+                <field name="xie_major_revision_count" string="Revisi Mayor (maks. 3)"/>
+            </xpath>
+            <xpath expr="//page[@name='description_page']" position="after">
+                <page name="xie_feedback" string="Feedback Klien">
+                    <button name="action_xie_add_feedback" type="object" string="Catat Feedback Klien"
+                            icon="fa-plus" class="btn-link ps-0 mb-2" invisible="not id or xie_project_archived"/>
+                    <field name="xie_feedback_ids" readonly="1">
+                        <tree decoration-success="decision == 'approved'" decoration-warning="decision == 'revision'">
+                            <field name="decision_date"/>
+                            <field name="subject"/>
+                            <field name="decision" widget="badge" decoration-success="decision == 'approved'" decoration-warning="decision == 'revision'"/>
+                            <field name="revision_type"/>
+                            <field name="round_no" string="Putaran"/>
+                            <field name="team_response" widget="badge" optional="show"
+                                   decoration-warning="team_response == 'pending'" decoration-success="team_response == 'accepted'"
+                                   decoration-danger="team_response == 'rejected'"/>
+                            <field name="client_contact"/>
+                            <field name="source" widget="badge" decoration-info="source == 'client_link'"/>
+                            <field name="feedback"/>
+                            <field name="attachment_ids" widget="many2many_tags"/>
+                            <field name="create_uid" string="Dicatat oleh" widget="many2one_avatar_user"/>
+                            <button name="action_xie_open_response" type="object" string="Tanggapi" icon="fa-reply"
+                                    class="btn-primary" invisible="team_response != 'pending'"
+                                    groups="xie_project.group_design_team"/>
+                        </tree>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_task_kanban_inherit_xie" model="ir.ui.view">
+        <field name="name">project.task.kanban.xie</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_kanban"/>
+        <field name="arch" type="xml">
+            <xpath expr="//templates" position="before">
+                <field name="xie_approval_state"/>
+                <field name="xie_major_revision_count"/>
+                <field name="xie_deadline_state"/>
+                <field name="xie_is_material_task"/>
+                <field name="xie_revision_pending"/>
+            </xpath>
+            <xpath expr="//div[hasclass('o_kanban_record_body')]/field[@name='tag_ids']" position="after">
+                <div class="o_xie_task_badges">
+                    <span t-if="record.xie_deadline_state.raw_value == 'late'" class="o_xie_chip o_xie_chip_late">
+                        <i class="fa fa-exclamation-circle" title="Terlambat"/> Terlambat
+                    </span>
+                    <span t-elif="record.xie_deadline_state.raw_value == 'soon'" class="o_xie_chip o_xie_chip_soon">
+                        <i class="fa fa-hourglass-half" title="Mendekati tenggat"/> Segera
+                    </span>
+                    <span t-if="record.xie_approval_state.raw_value == 'approved'" class="o_xie_chip o_xie_chip_ok">
+                        <i class="fa fa-check" title="Disetujui klien"/> Disetujui
+                    </span>
+                    <span t-if="record.xie_major_revision_count.raw_value" class="o_xie_chip">
+                        <i class="fa fa-refresh" title="Revisi mayor"/> Rev <t t-esc="record.xie_major_revision_count.raw_value"/>/3
+                    </span>
+                    <span t-if="record.xie_revision_pending.raw_value" class="o_xie_chip o_xie_chip_soon">
+                        <i class="fa fa-question-circle" title="Revisi di atas batas menunggu tanggapan tim"/> Tanggapi Revisi
+                    </span>
+                    <span t-if="record.xie_is_material_task.raw_value" class="o_xie_chip o_xie_chip_material">
+                        <i class="fa fa-cubes" title="Validasi material"/> RAB
+                    </span>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="project_task_view_tree_base_inherit_xie" model="ir.ui.view">
+        <field name="name">project.task.tree.xie</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.project_task_view_tree_base"/>
+        <field name="arch" type="xml">
+            <field name="date_deadline" position="before">
+                <field name="xie_date_start" optional="hide"/>
+            </field>
+            <field name="date_deadline" position="after">
+                <field name="xie_approval_state" optional="show" widget="badge"
+                       decoration-success="xie_approval_state == 'approved'" decoration-warning="xie_approval_state == 'revision'"/>
+                <field name="xie_major_revision_count" optional="hide"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_task_search_form_inherit_xie" model="ir.ui.view">
+        <field name="name">project.task.search.xie</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_search_form"/>
+        <field name="arch" type="xml">
+            <filter name="unassigned" position="after">
+                <separator/>
+                <filter name="xie_open" string="Aktif" domain="[('state', 'not in', ['1_done', '1_canceled'])]"/>
+                <filter name="xie_done" string="Selesai" domain="[('state', '=', '1_done')]"/>
+                <filter name="xie_late" string="Terlambat"
+                        domain="[('date_deadline', '&lt;', context_today().strftime('%Y-%m-%d')), ('state', 'not in', ['1_done', '1_canceled'])]"/>
+                <filter name="xie_soon" string="Mendekati Tenggat (≤ 2 hari)"
+                        domain="[('date_deadline', '&gt;=', context_today().strftime('%Y-%m-%d')), ('date_deadline', '&lt;', (context_today() + relativedelta(days=3)).strftime('%Y-%m-%d')), ('state', 'not in', ['1_done', '1_canceled'])]"/>
+                <separator/>
+                <filter name="xie_design_team" string="Tugas Design Team" domain="[('user_ids.xie_role', '=', 'design_team')]"/>
+                <filter name="xie_need_revision" string="Perlu Revisi" domain="[('xie_approval_state', '=', 'revision')]"/>
+                <filter name="xie_approved" string="Disetujui Klien" domain="[('xie_approval_state', '=', 'approved')]"/>
+                <filter name="xie_material" string="Validasi Material" domain="[('xie_is_material_task', '=', True)]"/>
+                <separator/>
+                <filter name="xie_period_deadline" string="Periode Tenggat" date="date_deadline"/>
+            </filter>
+        </field>
+    </record>
+
+    <!-- FR-14: kalender tugas berdasarkan rencana mulai s.d. tenggat; geser kartu untuk menjadwal ulang. -->
+    <record id="xie_task_view_calendar_plan" model="ir.ui.view">
+        <field name="name">project.task.calendar.plan.xie</field>
+        <field name="model">project.task</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <calendar date_start="xie_plan_start" date_stop="xie_plan_end"
+                      color="project_id" mode="month" quick_create="0" event_open_popup="true"
+                      string="Kalender Tugas" scales="week,month,year">
+                <field name="project_id" filters="1"/>
+                <field name="user_ids" widget="many2many_avatar_user"/>
+                <field name="stage_id"/>
+                <field name="xie_deadline_state"/>
+                <field name="xie_approval_state"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="xie_task_calendar_action" model="ir.actions.act_window">
+        <field name="name">Kalender Tugas</field>
+        <field name="res_model">project.task</field>
+        <field name="view_mode">calendar,tree,form</field>
+        <field name="view_id" ref="xie_task_view_calendar_plan"/>
+        <field name="context">{'search_default_xie_open': 1}</field>
+    </record>
+
+    <!-- FR-08: laporan beban kerja per anggota Design Team. -->
+    <record id="xie_task_view_pivot_workload" model="ir.ui.view">
+        <field name="name">project.task.pivot.workload.xie</field>
+        <field name="model">project.task</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <pivot string="Beban Kerja Design Team" sample="1">
+                <field name="user_ids" type="row"/>
+                <field name="state" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="xie_task_view_graph_workload" model="ir.ui.view">
+        <field name="name">project.task.graph.workload.xie</field>
+        <field name="model">project.task</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <graph string="Beban Kerja Design Team" type="bar" stacked="1" sample="1">
+                <field name="user_ids"/>
+                <field name="state"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="xie_task_workload_action" model="ir.actions.act_window">
+        <field name="name">Beban Kerja Design Team</field>
+        <field name="res_model">project.task</field>
+        <field name="view_mode">pivot,graph,tree</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('xie_task_view_pivot_workload')}),
+            (0, 0, {'view_mode': 'graph', 'view_id': ref('xie_task_view_graph_workload')})]"/>
+        <field name="domain">[('project_id', '!=', False)]</field>
+        <field name="context">{'search_default_xie_design_team': 1}</field>
+    </record>
+</odoo>

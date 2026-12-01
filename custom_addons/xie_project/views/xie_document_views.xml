@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="xie_document_view_form_inherit_project" model="ir.ui.view">
+        <field name="name">xie.document.form.project</field>
+        <field name="model">xie.document</field>
+        <field name="inherit_id" ref="xie_documents.xie_document_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_xie_open_task" type="object" string="Buka Tugas" icon="fa-tasks" invisible="not task_id"/>
+            </xpath>
+            <field name="folder_id" position="after">
+                <field name="project_id" readonly="not active"/>
+                <field name="task_id" options="{'no_create': True}" readonly="not active"/>
+            </field>
+            <field name="active" position="after">
+                <field name="xie_archived_with_project" invisible="1"/>
+            </field>
+            <button name="action_unarchive" position="attributes">
+                <attribute name="invisible">active or xie_archived_with_project</attribute>
+            </button>
+            <div name="archived_note" position="inside">
+                <div invisible="not xie_archived_with_project">
+                    Dokumen ini diarsipkan bersama proyeknya dan akan dipulihkan saat proyek dipulihkan dari
+                    <strong>Project → Arsip Proyek</strong>.
+                </div>
+            </div>
+        </field>
+    </record>
+
+    <record id="xie_document_view_tree_inherit_project" model="ir.ui.view">
+        <field name="name">xie.document.tree.project</field>
+        <field name="model">xie.document</field>
+        <field name="inherit_id" ref="xie_documents.xie_document_view_tree"/>
+        <field name="arch" type="xml">
+            <field name="folder_id" position="after">
+                <field name="project_id" optional="show"/>
+                <field name="task_id" optional="hide"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="xie_document_view_search_inherit_project" model="ir.ui.view">
+        <field name="name">xie.document.search.project</field>
+        <field name="model">xie.document</field>
+        <field name="inherit_id" ref="xie_documents.xie_document_view_search"/>
+        <field name="arch" type="xml">
+            <field name="folder_id" position="after">
+                <field name="project_id"/>
+                <field name="task_id"/>
+            </field>
+            <filter name="group_folder" position="before">
+                <filter name="group_project" string="Proyek" context="{'group_by': 'project_id'}"/>
+            </filter>
+        </field>
+    </record>
+
+    <record id="xie_document_folder_view_form_inherit_project" model="ir.ui.view">
+        <field name="name">xie.document.folder.form.project</field>
+        <field name="model">xie.document.folder</field>
+        <field name="inherit_id" ref="xie_documents.xie_document_folder_view_form"/>
+        <field name="arch" type="xml">
+            <field name="parent_id" position="after">
+                <field name="project_id"/>
+            </field>
+        </field>
+    </record>
+</odoo>

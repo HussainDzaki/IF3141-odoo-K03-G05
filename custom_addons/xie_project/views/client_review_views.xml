@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- FR-15: field peninjauan pada dialog tautan berbagi. -->
+    <record id="xie_document_share_view_form_dialog_inherit_review" model="ir.ui.view">
+        <field name="name">xie.document.share.form.dialog.review</field>
+        <field name="model">xie.document.share</field>
+        <field name="inherit_id" ref="xie_documents.xie_document_share_view_form_dialog"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('o_xie_share_link')]/p" position="after">
+                <p class="mb-1" invisible="not allow_approval">
+                    <i class="fa fa-check-circle-o text-success" title="Peninjauan"/>
+                    Klien dapat langsung menyetujui atau meminta revisi dari tautan ini.
+                </p>
+            </xpath>
+            <field name="document_ids" position="after">
+                <field name="allow_approval" invisible="1"/>
+                <field name="task_id" invisible="not allow_approval" readonly="1"/>
+                <field name="approval_subject" invisible="not allow_approval" widget="radio" options="{'horizontal': true}"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="xie_document_share_view_tree_inherit_review" model="ir.ui.view">
+        <field name="name">xie.document.share.tree.review</field>
+        <field name="model">xie.document.share</field>
+        <field name="inherit_id" ref="xie_documents.xie_document_share_view_tree"/>
+        <field name="arch" type="xml">
+            <field name="access_mode" position="after">
+                <field name="task_id" optional="show"/>
+                <field name="approval_state" widget="badge" optional="show" invisible="approval_state == 'none'"
+                       decoration-warning="approval_state == 'waiting'" decoration-success="approval_state == 'decided'"/>
+                <field name="feedback_id" optional="hide"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="xie_document_share_view_form_inherit_review" model="ir.ui.view">
+        <field name="name">xie.document.share.form.review</field>
+        <field name="model">xie.document.share</field>
+        <field name="inherit_id" ref="xie_documents.xie_document_share_view_form"/>
+        <field name="arch" type="xml">
+            <field name="note" position="before">
+                <group string="Peninjauan Klien" invisible="not allow_approval">
+                    <field name="allow_approval" invisible="1"/>
+                    <field name="task_id" readonly="1"/>
+                    <field name="approval_subject" readonly="1"/>
+                    <field name="approval_state"/>
+                    <field name="feedback_id"/>
+                </group>
+            </field>
+        </field>
+    </record>
+
+    <record id="xie_document_share_view_search_inherit_review" model="ir.ui.view">
+        <field name="name">xie.document.share.search.review</field>
+        <field name="model">xie.document.share</field>
+        <field name="inherit_id" ref="xie_documents.xie_document_share_view_search"/>
+        <field name="arch" type="xml">
+            <filter name="mine" position="before">
+                <filter name="review_waiting" string="Menunggu Keputusan Klien" domain="[('approval_state', '=', 'waiting')]"/>
+                <separator/>
+            </filter>
+        </field>
+    </record>
+
+    <!-- Halaman publik: formulir keputusan klien di bawah daftar berkas. -->
+    <template id="share_page_review" inherit_id="xie_documents.share_page" name="Xie Share Review">
+        <xpath expr="//div[@id='xie_share_extra']" position="inside">
+            <t t-if="share.allow_approval">
+                <style>
+                    .review { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:24px; margin-bottom:32px; box-shadow:0 10px 30px -18px rgba(43,38,33,.45); }
+                    .review h2 { margin:0 0 4px; font-size:20px; }
+                    .review p.sub { margin:0 0 18px; color:var(--muted); font-size:14px; }
+                    .review label { display:block; font-weight:600; font-size:13px; margin:14px 0 6px; }
+                    .review input[type=text], .review textarea { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:10px; font:inherit; background:#fff; }
+                    .review textarea { min-height:110px; }
+                    .choices { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+                    .review label.choice { display:flex; gap:10px; align-items:flex-start; margin:0; padding:14px; border:1.5px solid var(--line); border-radius:12px; cursor:pointer; background:#fff; }
+                    .choice input { margin-top:3px; accent-color:var(--clay); }
+                    .choice strong { display:block; }
+                    .choice span { font-size:12px; color:var(--muted); }
+                    .choice:has(input:checked) { border-color:var(--clay); background:#fbf6f1; }
+                    .submit { margin-top:18px; border:0; background:var(--clay); color:#fff; font:inherit; font-weight:700; padding:12px 22px; border-radius:10px; cursor:pointer; }
+                    .err { background:#f7dcd5; color:#a33a23; padding:10px 14px; border-radius:10px; font-size:14px; margin-bottom:12px; }
+                    .done { text-align:center; }
+                    .done .icon { font-size:40px; }
+                    @media (max-width:600px) { .choices { grid-template-columns:1fr; } }
+                </style>
+                <t t-set="subject_label" t-value="'mood board' if share.approval_subject == 'moodboard' else 'desain'"/>
+                <div t-if="share.feedback_id" class="review done">
+                    <div class="icon" t-esc="'✅' if share.feedback_id.decision == 'approved' else '✏️'"/>
+                    <h2>Terima kasih, keputusan Anda telah kami terima</h2>
+                    <p class="sub">
+                        <t t-if="share.feedback_id.decision == 'approved'">Anda menyetujui <t t-esc="subject_label"/> ini</t>
+                        <t t-else="">Anda meminta revisi atas <t t-esc="subject_label"/> ini</t>
+                        atas nama <t t-esc="share.feedback_id.client_contact"/>
+                        pada <t t-esc="share.feedback_id.create_date.strftime('%d %b %Y %H:%M')"/> UTC.
+                        <t t-if="share.feedback_id.team_response">
+                            Permintaan ini melebihi batas 3 kali revisi mayor sehingga perlu ditinjau
+                            tim kami terlebih dulu. Kami akan mengabari Anda apakah revisi dapat dikerjakan.
+                        </t>
+                        <t t-else="">Tim CV Xie Interior akan segera menindaklanjuti.</t>
+                    </p>
+                </div>
+                <form t-elif="share.task_id.active" class="review" method="post" t-attf-action="/xie/share/#{share.token}/decision">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <t t-set="vals" t-value="review_values or {}"/>
+                    <h2>Tinjau <t t-esc="subject_label"/>: <t t-esc="share.task_id.name"/></h2>
+                    <p class="sub">Silakan lihat berkas di atas, lalu sampaikan keputusan Anda. Setiap tautan hanya menerima satu keputusan.</p>
+                    <div t-if="review_error" class="err" t-esc="review_error"/>
+                    <div class="choices">
+                        <label class="choice">
+                            <input type="radio" name="decision" value="approved" t-att-checked="vals.get('decision') == 'approved'"/>
+                            <div><strong>Setujui</strong><span>Desain sesuai dan dapat dilanjutkan.</span></div>
+                        </label>
+                        <label class="choice">
+                            <input type="radio" name="decision" value="revision" t-att-checked="vals.get('decision') == 'revision'"/>
+                            <div><strong>Minta Revisi</strong><span>Masih ada yang perlu diubah.</span></div>
+                        </label>
+                    </div>
+                    <label for="client_name">Nama Anda</label>
+                    <input type="text" id="client_name" name="client_name" maxlength="128" required="required"
+                           t-att-value="vals.get('client_name') or share.recipient"/>
+                    <label for="feedback">Catatan / poin revisi (wajib bila meminta revisi)</label>
+                    <textarea id="feedback" name="feedback" maxlength="5000" placeholder="Satu poin per baris" t-esc="vals.get('feedback') or ''"/>
+                    <button type="submit" class="submit">Kirim Keputusan</button>
+                </form>
+            </t>
+        </xpath>
+    </template>
+</odoo>

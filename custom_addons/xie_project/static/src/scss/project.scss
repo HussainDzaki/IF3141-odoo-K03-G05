@@ -1,0 +1,29 @@
+.o_xie_task_badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 4px 0 2px;
+
+    &:empty { display: none; }
+}
+
+.o_xie_chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    background: #efe8de;
+    color: #6b5444;
+
+    &.o_xie_chip_late { background: #f7dcd5; color: #a33a23; }
+    &.o_xie_chip_soon { background: #fbecc8; color: #8a5a00; }
+    &.o_xie_chip_ok { background: #dcebdf; color: #2f6b45; }
+    &.o_xie_chip_material { background: #e4e6f2; color: #464f8a; }
+}
+
+.o_xie_project_progress .o_progressbar {
+    min-width: 140px;
+}
